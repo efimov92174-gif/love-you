@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>I Love You</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="heartCanvas"></canvas>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const canvas = document.getElementById('heartCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height, scale;
+    let angle = 0;
+    const numSteps = 70;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      scale = Math.min(width, height) / 42; 
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    function animate() {
+      angle += 0.8;
+
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.fillStyle = 'rgb(255, 51, 128)';
+      ctx.font = `bold ${Math.max(14, Math.floor(scale * 1.15))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const centerX = width / 2;
+      const centerY = height / 2;
+
+      for (let i = 0; i < numSteps; i++) {
+        const t = i * ((2 * Math.PI) / numSteps) + (angle * Math.PI / 180);
+        const x = 16 * Math.pow(Math.sin(t), 3);
+        const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+
+        const posX = (x * scale) + centerX;
+        const posY = (-y * scale) + centerY;
+
+        ctx.fillText('I love you', posX, posY);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
